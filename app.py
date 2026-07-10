@@ -68,20 +68,90 @@ st.caption("Metodología de Superficie de Respuesta (RSM) aplicada a un caso agr
            "ecuatoriano simulado · Curso de Optimización Estadística UCE")
 
 tabs = st.tabs([
-    "1. Datos", "2. Diseño experimental", "3. Ajuste del modelo",
+    "🎓 Portada", "1. Datos", "2. Diseño experimental", "3. Ajuste del modelo",
     "4. Optimización", "5. Multirespuesta", "6. Visualización", "7. Reporte",
 ])
 
 # ==================================================================== #
-# TAB 1: DATOS
+# TAB 0: PORTADA
 # ==================================================================== #
 with tabs[0]:
+    st.markdown(
+        """
+        <div style="text-align:center; line-height:1.9; padding-top:10px;">
+            <h2 style="margin-bottom:0;">UNIVERSIDAD CENTRAL DEL ECUADOR</h2>
+            <h4 style="margin-top:4px; color:#7B3F00;">Facultad de Ciencias Económicas</h4>
+            <h4 style="margin-top:0;">Carrera de Ingeniería Estadística</h4>
+            <hr style="width:60%; margin:18px auto;">
+            <h3>🍫 Aplicativo de Optimización RSM</h3>
+            <h4>Optimización del proceso de tostado de cacao Nacional (Ecuador)</h4>
+            <p style="font-size:16px; margin-top:6px;">Asignatura: <b>Optimización Estadística</b></p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.write("")
+    c_left, c_mid, c_right = st.columns([1, 2, 1])
+    with c_mid:
+        st.markdown(
+            """
+            <div style="background-color:#FFF7EE; border-radius:14px; padding:20px 30px; border:1px solid #E6C9A8;">
+                <p style="text-align:center; font-size:15px; margin-bottom:10px;"><b>👥 Integrantes</b></p>
+                <ul style="font-size:15px; line-height:1.9;">
+                    <li>Borja Jennyfer</li>
+                    <li>Mayra Gavilanes</li>
+                    <li>Esteban Garzón</li>
+                    <li>Camila Sánchez</li>
+                </ul>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    st.write("")
+    st.info(
+        "📌 Este aplicativo implementa de manera integrada la **Metodología de Superficie de "
+        "Respuesta (RSM)**: diseño experimental, ajuste de modelos, optimización uni- y "
+        "multirespuesta, visualización gráfica y generación de reportes, aplicada a un caso "
+        "**simulado** del proceso de tostado de cacao Nacional ecuatoriano."
+    )
+    st.caption(f"Quito, Ecuador · {dt.date.today():%Y}")
+
+# ==================================================================== #
+# TAB 1: DATOS
+# ==================================================================== #
+with tabs[1]:
     st.header("1. Carga de datos")
+    st.markdown(
+        "🔎 **¿Qué se hace en esta pestaña?** Aquí se carga la matriz de datos experimentales "
+        "sobre la cual se construirá todo el análisis RSM: se define cuáles columnas son "
+        "**factores** (variables controlables por el experimentador, X) y cuáles son "
+        "**respuestas** (variables de interés que se desean optimizar, Y), y se establecen los "
+        "niveles codificados (-1, +1) que la RSM utiliza para estabilizar el ajuste del modelo."
+    )
     st.markdown(
         "Cargue su propio archivo CSV o utilice el **dataset simulado** de "
         "tostado de cacao Nacional (diseño CCD, 3 factores, 3 respuestas) "
         "incluido en `data/cacao_tostado_simulado.csv`."
     )
+
+    with st.expander("📖 Descripción de las variables simuladas (dataset de cacao)", expanded=True):
+        st.markdown(
+            """
+**Factores (X) — condiciones del proceso de tostado:**
+- **Temperatura_C**: temperatura del tostador, en grados Celsius (rango simulado 120–160 °C).
+- **Tiempo_min**: tiempo de tostado, en minutos (rango simulado 10–30 min).
+- **Humedad_pct**: humedad residual del grano antes/durante el tostado, en porcentaje (rango simulado 5–8 %).
+
+**Respuestas (Y) — indicadores de calidad del cacao tostado:**
+- **Sabor_puntaje**: puntaje sensorial de sabor otorgado por un panel catador (escala simulada, mayor es mejor).
+- **Polifenoles_mgGAE_g**: contenido de compuestos fenólicos (antioxidantes), en mg equivalentes de ácido gálico por gramo.
+- **Acidez_titulable_pct**: acidez titulable del cacao tostado, en porcentaje.
+
+Estos datos son **simulados** con fines académicos y buscan imitar el comportamiento típico de un
+proceso real de tostado de cacao Nacional, donde temperatura y tiempo suelen mejorar el sabor y los
+polifenoles hasta un punto óptimo, más allá del cual el sobretostado degrada la calidad.
+            """
+        )
 
     col1, col2 = st.columns([1, 1])
     with col1:
@@ -137,8 +207,16 @@ with tabs[0]:
 # ==================================================================== #
 # TAB 2: DISEÑO EXPERIMENTAL
 # ==================================================================== #
-with tabs[1]:
+with tabs[2]:
     st.header("2. Generación de diseños de segundo orden")
+    st.markdown(
+        "🔎 **¿Qué se hace en esta pestaña?** Se construyen diseños experimentales de "
+        "**segundo orden**, necesarios porque un diseño de primer orden (factorial 2^k) no "
+        "permite estimar curvatura. El **Diseño Central Compuesto (CCD)** añade puntos axiales "
+        "y centrales a un factorial; el **Box-Behnken (BBD)** evita las combinaciones extremas "
+        "usando puntos en el punto medio de las aristas del cubo. Ambos permiten ajustar un "
+        "modelo cuadrático completo y estimar el punto óptimo de la superficie de respuesta."
+    )
     st.markdown("Genere un nuevo diseño **Central Compuesto (CCD)** o **Box-Behnken (BBD)** "
                 "para planificar experimentos futuros (por ejemplo, una ronda confirmatoria "
                 "tras el ascenso más pronunciado).")
@@ -185,11 +263,27 @@ with tabs[1]:
             st.info(f"Puntos: {len(design)} — Vértices/aristas: {(design.PtType=='Edge').sum()}, "
                     f"Centrales: {(design.PtType=='Center').sum()}")
 
+        st.caption(
+            "💡 **Interpretación:** los puntos centrales replicados permiten estimar el error "
+            "puro y evaluar la falta de ajuste; los puntos axiales (CCD) o de arista (BBD) "
+            "aportan la información necesaria para estimar los términos cuadráticos de cada "
+            "factor. A mayor número de puntos centrales, mejor precisión en la estimación del "
+            "error experimental, a costa de más corridas."
+        )
+
 # ==================================================================== #
 # TAB 3: AJUSTE DEL MODELO
 # ==================================================================== #
-with tabs[2]:
+with tabs[3]:
     st.header("3. Ajuste del modelo de segundo orden")
+    st.markdown(
+        "🔎 **¿Qué se hace en esta pestaña?** Se ajusta, por mínimos cuadrados, un modelo "
+        "polinómico (primer orden, primer orden con interacciones, o segundo orden completo) "
+        "que relaciona los factores codificados con la respuesta seleccionada. Se evalúa la "
+        "calidad del ajuste mediante el **coeficiente de determinación (R²)**, la **tabla ANOVA** "
+        "y la prueba de **falta de ajuste**, y se revisan los **residuos** para verificar los "
+        "supuestos de normalidad, independencia y varianza constante."
+    )
     df = st.session_state.df
     factor_cols = st.session_state.factor_cols
     response_cols = st.session_state.response_cols
@@ -221,6 +315,14 @@ with tabs[2]:
             m1.metric("R²", f"{result['r2']:.4f}")
             m2.metric("R² ajustado", f"{result['r2_adj']:.4f}")
             m3.metric("R² predicho", f"{result['r2_pred']:.4f}")
+            brecha = result['r2_adj'] - result['r2_pred']
+            st.caption(
+                f"💡 **Interpretación:** el modelo explica el {result['r2']*100:.1f}% de la "
+                f"variabilidad de **{resp_sel}**. Una brecha pequeña entre R² ajustado y R² "
+                f"predicho (aquí {brecha:.4f}) indica que el modelo generaliza bien a datos "
+                "nuevos; una brecha grande (> 0.20 aprox.) sugeriría sobreajuste o términos "
+                "innecesarios en el modelo."
+            )
 
             st.subheader("Tabla ANOVA")
             st.dataframe(result["anova"].style.format(precision=4), use_container_width=True)
@@ -235,17 +337,43 @@ with tabs[2]:
 
             st.subheader("Coeficientes del modelo")
             st.dataframe(result["coefficients"].style.format(precision=5), use_container_width=True)
+            st.caption(
+                "💡 **Interpretación:** los coeficientes lineales indican la dirección y "
+                "magnitud del efecto de cada factor sobre la respuesta; los coeficientes "
+                "cuadráticos (negativos) sugieren curvatura tipo máximo dentro de la región "
+                "experimental, mientras que los términos de interacción indican que el efecto "
+                "de un factor depende del nivel del otro. Revise la columna de p-valor: "
+                "términos con p ≤ 0.05 son estadísticamente significativos."
+            )
 
             st.subheader("Diagnóstico de residuos")
             diag = residual_diagnostics(result)
             fig = residual_diagnostic_plots(diag)
             st.plotly_chart(fig, use_container_width=True)
+            st.caption(
+                "💡 **Interpretación:** en un modelo adecuado, los residuos deben distribuirse "
+                "aproximadamente normales (puntos alineados en el gráfico de probabilidad "
+                "normal), sin patrones ni tendencias frente a los valores ajustados (varianza "
+                "constante) y sin estructura frente al orden de corrida (independencia). "
+                "Patrones sistemáticos indican que el modelo actual no captura toda la "
+                "estructura de los datos."
+            )
 
 # ==================================================================== #
 # TAB 4: OPTIMIZACIÓN
 # ==================================================================== #
-with tabs[3]:
+with tabs[4]:
     st.header("4. Optimización de la superficie de respuesta")
+    st.markdown(
+        "🔎 **¿Qué se hace en esta pestaña?** A partir del modelo ajustado se exploran "
+        "distintas rutas de optimización: el **ascenso más pronunciado** (útil en modelos de "
+        "primer orden, para moverse rápidamente hacia la región óptima), el **análisis "
+        "canónico** (clasifica el punto estacionario del modelo cuadrático como máximo, mínimo "
+        "o punto de silla), el **análisis de cresta** (busca el mejor valor en cada radio, útil "
+        "cuando el punto estacionario cae fuera de la región experimental) y la **optimización "
+        "numérica restringida** (maximiza o minimiza directamente dentro de una región "
+        "factible)."
+    )
     models = st.session_state.models
     if not models:
         st.warning("Ajuste al menos un modelo en la pestaña **3. Ajuste del modelo** primero.")
@@ -265,6 +393,13 @@ with tabs[3]:
         n_steps = st.slider("Número de pasos", 3, 15, 6)
         path = steepest_path(b0, b, step=step, n_steps=n_steps, maximize=maximize)
         st.dataframe(path.style.format(precision=4), use_container_width=True)
+        st.caption(
+            "💡 **Interpretación:** cada fila representa un paso sucesivo en la dirección de "
+            "mayor incremento (o decremento) predicho de la respuesta. Si la respuesta predicha "
+            "deja de mejorar o comienza a oscilar, es señal de que ya se alcanzó la zona de "
+            "curvatura, y conviene pasar al análisis canónico/de cresta en lugar de seguir "
+            "avanzando en línea recta."
+        )
 
         st.subheader("🎯 Análisis canónico")
         canon = canonical_analysis(b0, b, B, factor_cols)
@@ -282,6 +417,13 @@ with tabs[3]:
                 st.info(f"Naturaleza: **{canon['nature']}**")
             else:
                 st.warning(f"Naturaleza: **{canon['nature']}** — considere análisis de cresta.")
+        st.caption(
+            "💡 **Interpretación:** los autovalores indican la curvatura de la superficie en "
+            "las direcciones principales. Si todos son negativos (al maximizar) el punto "
+            "estacionario es un máximo genuino; si tienen signos mixtos, es un **punto de "
+            "silla** y el verdadero óptimo está fuera de la región estudiada, por lo que el "
+            "análisis de cresta es la herramienta adecuada para continuar."
+        )
 
         st.subheader("🪢 Análisis de cresta (ridge analysis)")
         max_r = st.slider("Radio máximo a explorar (unidades codificadas)", 0.5, 3.0, 1.7)
@@ -289,6 +431,13 @@ with tabs[3]:
         ridge = ridge_analysis(b0, b, B, radii, maximize=maximize)
         st.dataframe(ridge.style.format(precision=4), use_container_width=True)
         st.line_chart(ridge.set_index("radio")["y_pred"])
+        st.caption(
+            "💡 **Interpretación:** la curva muestra la mejor respuesta predicha alcanzable a "
+            "cada radio (distancia al centro del diseño, en unidades codificadas). El radio "
+            "donde la curva se estabiliza o alcanza su mejor valor sugiere el punto operativo "
+            "recomendado; alejarse demasiado del centro (radio > 1.68 aprox. en un CCD) implica "
+            "extrapolar fuera de la región experimentada."
+        )
 
         st.subheader("🔢 Optimización numérica restringida")
         bound_choice = st.selectbox("Región de búsqueda", ["Cubo [-1,1]", "Región del CCD [-alpha,alpha]", "Personalizada"])
@@ -324,12 +473,27 @@ with tabs[3]:
                             real[f] = round(mid + xc * half, 3)
                     st.write("**En unidades reales:**")
                     st.json(real)
+                st.caption(
+                    "💡 **Interpretación:** este es el óptimo puntual dentro de la región de "
+                    "búsqueda seleccionada; conviene contrastarlo con el punto estacionario del "
+                    "análisis canónico y validarlo mediante corridas confirmatorias antes de "
+                    "implementarlo a nivel industrial."
+                )
 
 # ==================================================================== #
 # TAB 5: MULTIRRESPUESTA (DESEABILIDAD)
 # ==================================================================== #
-with tabs[4]:
+with tabs[5]:
     st.header("5. Optimización multirespuesta — Deseabilidad de Derringer-Suich")
+    st.markdown(
+        "🔎 **¿Qué se hace en esta pestaña?** Cuando se busca optimizar varias respuestas a la "
+        "vez (por ejemplo, maximizar sabor y polifenoles mientras se controla la acidez), cada "
+        "una se transforma a una **función de deseabilidad individual (dᵢ)** entre 0 (inaceptable) "
+        "y 1 (ideal), según su meta (maximizar, minimizar o alcanzar un valor objetivo). Estas se "
+        "combinan en una **deseabilidad global (D)**, la media geométrica ponderada de las "
+        "deseabilidades individuales, que se evalúa sobre una malla de combinaciones candidatas "
+        "de los factores para encontrar el mejor compromiso conjunto."
+    )
     models = st.session_state.models
     if len(models) < 2:
         st.warning("Ajuste al menos DOS modelos (una respuesta por pestaña 3) para combinarlos aquí.")
@@ -380,12 +544,27 @@ with tabs[4]:
                         real[f] = round(mid + best[f] * half, 3)
                 st.write("**Punto recomendado en unidades reales:**")
                 st.json(real)
+            st.caption(
+                "💡 **Interpretación:** una D global cercana a 1 indica que la combinación "
+                "satisface simultáneamente y de forma balanceada todas las metas definidas; "
+                "valores bajos (< 0.5 aprox.) sugieren que las respuestas están en conflicto "
+                "(mejorar una implica sacrificar otra) y podría convenir revisar la importancia "
+                "relativa asignada a cada respuesta."
+            )
 
 # ==================================================================== #
 # TAB 6: VISUALIZACIÓN
 # ==================================================================== #
-with tabs[5]:
+with tabs[6]:
     st.header("6. Visualización de la superficie de respuesta")
+    st.markdown(
+        "🔎 **¿Qué se hace en esta pestaña?** Se representa gráficamente el modelo ajustado: "
+        "el **gráfico de contorno** y la **superficie 3D** muestran cómo varía la respuesta al "
+        "mover dos factores a la vez (con los demás fijos en su punto central); el **diagrama "
+        "de Pareto** compara la magnitud estandarizada del efecto de cada término del modelo; y "
+        "el **gráfico de perturbación** muestra la sensibilidad de la respuesta ante cambios en "
+        "cada factor individual, manteniendo los demás en el centro del diseño."
+    )
     models = st.session_state.models
     if not models:
         st.warning("Ajuste al menos un modelo en la pestaña **3. Ajuste del modelo** primero.")
@@ -410,16 +589,41 @@ with tabs[5]:
         with vc2:
             st.plotly_chart(surface_plot(beta, names, factor_cols, fx, fy, response_name=resp_sel),
                              use_container_width=True)
+        st.caption(
+            f"💡 **Interpretación:** las curvas de nivel (contorno) más cerradas indican una "
+            f"región de óptimo bien definida para **{resp_sel}**; curvas muy abiertas o "
+            "paralelas sugieren que ese par de factores tiene poco efecto conjunto o que el "
+            "óptimo está fuera de la región graficada. En la superficie 3D, una forma de "
+            "'domo' indica máximo; una forma de 'silla de montar' confirma un punto de silla."
+        )
 
         st.plotly_chart(pareto_chart(result["coefficients"]), use_container_width=True)
+        st.caption(
+            "💡 **Interpretación:** las barras que superan la línea de significancia "
+            "corresponden a los términos con mayor influencia estadística sobre la respuesta; "
+            "los términos por debajo de dicha línea aportan poco y podrían simplificarse del "
+            "modelo."
+        )
         st.plotly_chart(perturbation_plot(beta, names, factor_cols, response_name=resp_sel),
                          use_container_width=True)
+        st.caption(
+            "💡 **Interpretación:** las curvas con mayor pendiente corresponden a los factores "
+            "más influyentes cerca del punto central del diseño; curvas casi planas indican "
+            "factores con poco efecto local sobre la respuesta en esa zona."
+        )
 
 # ==================================================================== #
 # TAB 7: REPORTE
 # ==================================================================== #
-with tabs[6]:
+with tabs[7]:
     st.header("7. Exportación de reporte y memorándum gerencial")
+    st.markdown(
+        "🔎 **¿Qué se hace en esta pestaña?** Se consolidan los resultados de los modelos "
+        "ajustados en un **reporte técnico** (formato Markdown, con estadísticos y "
+        "coeficientes) y en un **memorándum gerencial** redactado en lenguaje sencillo, "
+        "orientado a comunicar las conclusiones y recomendaciones operativas a un público no "
+        "técnico."
+    )
     models = st.session_state.models
     if not models:
         st.warning("Ajuste al menos un modelo para poder generar el reporte.")
